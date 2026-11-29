@@ -178,86 +178,6 @@ runs:
       with:
         script: console.log(context)
 
-    - name: Setup Workspace
-      shell: bash
-      run: |
-        echo "🧹 Free disk"
-        sudo rm -rf /usr/share/dotnet
-        sudo rm -rf /usr/local/lib/android
-        sudo rm -rf /usr/lib/google-cloud-sdk
-        docker system prune -af || true
-        docker builder prune -af || true
-
-        echo "⏫ Setting up 100GB tmpfs"
-        sudo mkdir -p /mnt/extra
-        sudo mount -t tmpfs -o size=100G tmpfs /mnt/extra
-          
-        echo "➡️ Syncing workspace"
-        sudo rsync -a "$GITHUB_WORKSPACE/" /mnt/extra/
-
-        echo "➡️ Switching workspace"
-        echo "GITHUB_WORKSPACE=/mnt/extra" >> $GITHUB_ENV
-        echo "GITHUB_WORKSPACE=/mnt/extra" >> $GITHUB_OUTPUT
-
-        # optional symlink to avoid tool breakage
-        sudo rm -rf "$GITHUB_WORKSPACE"
-        sudo ln -s /mnt/extra "$GITHUB_WORKSPACE"
-
-        echo "📌 Workspace successfully expanded." && df -h
-
-    - uses: actions/setup-python@v6
-      with:
-        python-version: 3.11
-        allow-prereleases: true
-
-    - uses: actions/cache@v5
-      if: runner.os == 'Redis'
-      with:
-        path: ~/.cache/pip
-        key: ${{ runner.os }}-pip
-
-    - name: 💎 Set ID Token
-      if:  ${{ env.REMOVE_RUNNER == 'false' }}
-      uses: 'google-github-actions/auth@v3'
-      id: 'auth'
-      with:
-        token_format: 'id_token'
-        create_credentials_file: false
-        credentials_json: ${{ inputs.credentials }}
-        id_token_audience: 'https://us-central1-marketleader.cloudfunctions.net/function'
-
-    - name: Install dependencies
-      if: ${{ env.REMOVE_RUNNER == 'false' }}
-      shell: bash
-      env:
-        BEARER: ${{ steps.auth.outputs.id_token }}
-        APP_PATH: "user_data/ft_client/test_client/app.py"
-        HYPEROPT_PARAM: "user_data/strategies/hyperopt_params.json"
-        ARTIFACT: "user_data/ft_client/test_client/results/orgs.json"
-      run: |
-        python -m pip -q install --upgrade pip
-
-        # Retry install TensorFlow
-        for i in {1..20}; do
-          python -m pip -qqq install "tensorflow-cpu==2.20.0" && break
-          echo "TensorFlow install failed. retry $i..."
-          sleep 5
-        done
-
-        # Retry install IREE packages
-        for i in {1..20}; do
-          python -m pip -q install --pre iree-base-compiler iree-base-runtime iree-tools-tf -f https://iree.dev/pip-release-links.html && break
-          ##python ${{ inputs.action_path }}/pythonCode/testIREE.py   
-          echo "IREE install failed. retry $i..."
-          sleep 5
-        done
-
-        # Run your pipeline
-        ##Ref: https://github.com/eq19/maps/tree/v3/pythonCode
-        ##python ${{ github.workspace }}/.github/entrypoint/artifact/python/gellmann.py
-        ##cd ${{ inputs.action_path }}/pythonCode && python npreader.py -h && python map.py -h
-        bash user_data/ft_client/test_client/maps.sh $ID $JOBS_ID $APP_PATH ${DIR_PATH:-user_data} ${PARAM_NAME:-nil} $ARTIFACT $HYPEROPT_PARAM 
-
     - name: Login to DockerHub
       uses: docker/login-action@v4
       if:  ${{ env.REMOVE_RUNNER == 'true' }}
@@ -301,9 +221,9 @@ runs:
                 
 
     - name: ⚧️ Rerun workflow if failed
-      if: ${{ failure() }}
+      if: ${{ failure() && github.job == 'lexering' }}
       shell: bash
       run: |
-        [[ "$GITHUB_JOB" == "lexering" ]] && gh workflow run "main.yml" --repo "$REPO_NAME" \
+        gh workflow run "main.yml" --repo "$REPO_NAME" \
           --raw-field "RUN_MODE=$RUN_MODE" --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
           --raw-field "REDUCE_EPOCH=$REDUCE_EPOCH" --raw-field "BYPASS_LEXERING=$BYPASS_LEXERING"

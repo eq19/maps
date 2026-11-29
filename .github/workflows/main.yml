@@ -78,19 +78,18 @@ jobs:
 
     env:
       JOBS_ID: ${{ matrix.config.jobs_id }}
-      REDUCE_EPOCH: ${{ github.event.inputs.REDUCE_EPOCH || 'false' }}
-      REMOVE_RUNNER: ${{ github.event.inputs.REMOVE_RUNNER || 'false' }}
-      BYPASS_LEXERING: ${{ github.event.inputs.BYPASS_LEXERING || 'false' }}
+      REDUCE_EPOCH: ${{ inputs.REDUCE_EPOCH || 'false' }}
+      REMOVE_RUNNER: ${{ inputs.REMOVE_RUNNER || 'false' }}
+      BYPASS_LEXERING: ${{ inputs.BYPASS_LEXERING || 'false' }}
 
     steps:
       - name: 📥 Checkout
         uses: actions/checkout@v6
         with:
           token: ${{ secrets.ACCESS_TOKEN }}
-          ref: ${{ env.JOBS_ID == 2 && 'gh-source' || '' }}
+          ref: ${{ runner.os == 'macOS' && 'gh-source' || '' }}
           submodules: ${{ env.JOBS_ID != 1 && 'recursive' || false }}
           repository: ${{ env.JOBS_ID == 2 && env.TARGET_REPOSITORY || '' }}
-        #if: ${{ !(env.JOBS_ID == 1 && env.RUN_MODE == 'MEC30' && env.REMOVE_RUNNER == 'false') }}
           
       - name: ⚙️ Build Maps
         uses: eq19/maps@v8
@@ -113,7 +112,6 @@ jobs:
           jekyll_github_owner: ${{ secrets.JEKYLL_GITHUB_OWNER }}
           jekyll_github_token: ${{ secrets.JEKYLL_GITHUB_TOKEN }}
           repo_source: ${{ secrets.REPO_SOURCE }}
-        #if: ${{ !(env.JOBS_ID == 1 && env.RUN_MODE == 'MEC30' && env.REMOVE_RUNNER == 'false') }}
 
       - name: 🪂 Feed Mapping
         uses: eq19/feed@v6
@@ -155,10 +153,28 @@ jobs:
       - name: 📋 Generate Outputs
         shell: bash
         id: gen_outputs
+        env:
+          ACCESS_API: ${{ secrets.ACCESS_API }}
+          ACCESS_KEY: ${{ secrets.ACCESS_KEY }}
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          MESSAGE_API: ${{ secrets.MESSAGE_API  }}
+          LIVE_TOKEN: ${{ secrets.LIVE_TOKEN }}
+          MONITOR_TOKEN: ${{ secrets.MONITOR_TOKEN }}
+          WARNING_TOKEN: ${{ secrets.WARNING_TOKEN }}
+          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+          DOCKER_HUB_TOKEN: ${{ secrets.DOCKER_HUB_TOKEN }}
+          DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}
+          GCP_CREDENTIALS: ${{ secrets.GCP_CREDENTIALS }}
+          GCP_ACCOUNT: ${{ secrets.GCP_ACCOUNT }}
+          GCP_ID_RSA: ${{ secrets.GCP_ID_RSA }}
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
+          JEKYLL_GITHUB_OWNER: ${{ secrets.JEKYLL_GITHUB_OWNER }}
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.JEKYLL_GITHUB_TOKEN }}
+          REPO_SOURCE: ${{ secrets.REPO_SOURCE }}
         run: |
-          [[ "$JOBS_ID" == "1" ]] && BASE="/home" || BASE="/Users"
-          bash "$BASE/runner/work/_actions/eq19/eq19/v2/.github/entrypoint/gcp.sh"
-        if: ${{ !(inputs.RUN_MODE == 'MEC30' && inputs.BYPASS_LEXERING == 'true') }}
+          DIR="$(dirname "$(dirname "$GITHUB_WORKSPACE")")"
+          bash "$DIR/_actions/eq19/eq19/v2/.github/entrypoint/gcp.sh"
+        if: ${{ !(env.RUN_MODE == 'MEC30' && env.BYPASS_LEXERING == 'true') }}
 
     outputs:
       # ♻️ Simulate Gell-Mann Matrices
@@ -173,8 +189,8 @@ jobs:
       matrix:
         config: >-
           ${{ fromJSON(
-            (github.event.inputs.RUN_MODE == 'MEC30' &&
-             github.event.inputs.BYPASS_LEXERING == 'true') &&
+            (inputs.RUN_MODE == 'MEC30' &&
+             inputs.BYPASS_LEXERING == 'true') &&
             '[{"os":"windows-latest","jobs_id":4,"display_id":3}]' ||
             '[{"os":"self-hosted","jobs_id":3,"display_id":3},{"os":"windows-latest","jobs_id":4,"display_id":4}]'
           ) }}
@@ -185,8 +201,8 @@ jobs:
     if: >-
       ${{ !cancelled() &&
         (needs.lexering.result == 'success' ||
-         (github.event.inputs.RUN_MODE == 'MEC30' &&
-          github.event.inputs.BYPASS_LEXERING == 'true')
+         (inputs.RUN_MODE == 'MEC30' &&
+          inputs.BYPASS_LEXERING == 'true')
       ) }}
     continue-on-error: ${{ matrix.config.jobs_id == 3 && true || false }}
     name: "parsering (${{ matrix.config.os }}, ${{ matrix.config.display_id }})"
@@ -194,11 +210,11 @@ jobs:
     env:
       JOBS_ID: ${{ matrix.config.jobs_id }}
       WIKI: '${{ vars.TARGET_REPOSITORY }}.wiki'
+      REDUCE_EPOCH: ${{ inputs.REDUCE_EPOCH }}
+      REMOVE_RUNNER: ${{ inputs.REMOVE_RUNNER }}
+      BYPASS_LEXERING: ${{ inputs.BYPASS_LEXERING }}
       IP_ADDRESS: '${{ needs.lexering.outputs.address }}'
-      REDUCE_EPOCH: ${{ github.event.inputs.REDUCE_EPOCH }}
-      REMOVE_RUNNER: ${{ github.event.inputs.REMOVE_RUNNER }}
       PASS: ${{ contains(needs.lexering.result, 'success') }}
-      BYPASS_LEXERING: ${{ github.event.inputs.BYPASS_LEXERING }}
 
     steps:
       - name: 📥 Checkout

@@ -102,73 +102,85 @@ runs:
         mv -f ${{ inputs.action_path }} ${{ github.workspace }}/_site
         mkdir -p ${{ inputs.action_path }} && cp -R ${{ github.workspace }}/_site/. ${{ inputs.action_path }}/
   
-    - uses: ikalnytskyi/action-setup-postgres@v8
-      if: runner.os == 'Redis'
-      id: postgres
-      with:
-        username: yoda
-        password: GrandMaster
-        database: jedi_order
-        port: 34837
-        postgres-version: "17"
-        ssl: true
+    - name: Setup Workspace
+      shell: bash
+      run: |
+        echo "🧹 Free disk"
+        sudo rm -rf /usr/share/dotnet
+        sudo rm -rf /usr/local/lib/android
+        sudo rm -rf /usr/lib/google-cloud-sdk
+        docker system prune -af || true
+        docker builder prune -af || true
 
-    - name: 🪂 Install Freqtrafe
-      if: env.REMOVE_RUNNER == 'false'
+        echo "⏫ Setting up 100GB tmpfs"
+        sudo mkdir -p /mnt/extra
+        sudo mount -t tmpfs -o size=100G tmpfs /mnt/extra
+          
+        echo "➡️ Syncing workspace"
+        sudo rsync -a "$GITHUB_WORKSPACE/" /mnt/extra/
+
+        echo "➡️ Switching workspace"
+        echo "GITHUB_WORKSPACE=/mnt/extra" >> $GITHUB_ENV
+        echo "GITHUB_WORKSPACE=/mnt/extra" >> $GITHUB_OUTPUT
+
+        # optional symlink to avoid tool breakage
+        sudo rm -rf "$GITHUB_WORKSPACE"
+        sudo ln -s /mnt/extra "$GITHUB_WORKSPACE"
+
+        echo "📌 Workspace successfully expanded." && df -h
+
+    - uses: actions/setup-python@v6
+      with:
+        python-version: 3.11
+        allow-prereleases: true
+
+    - uses: actions/cache@v5
+      if: runner.os == 'Redis'
+      with:
+        path: ~/.cache/pip
+        key: ${{ runner.os }}-pip
+
+    - name: 💎 Set ID Token
+      if:  ${{ env.REMOVE_RUNNER == 'false' }}
+      uses: 'google-github-actions/auth@v3'
+      id: 'auth'
+      with:
+        token_format: 'id_token'
+        create_credentials_file: false
+        credentials_json: ${{ inputs.credentials }}
+        id_token_audience: 'https://us-central1-marketleader.cloudfunctions.net/function'
+
+    - name: Install dependencies
+      if: ${{ env.REMOVE_RUNNER == 'false' }}
       shell: bash
       env:
-        VERSION: "2025.12"
+        BEARER: ${{ steps.auth.outputs.id_token }}
+        APP_PATH: "user_data/ft_client/test_client/app.py"
+        HYPEROPT_PARAM: "user_data/strategies/hyperopt_params.json"
+        ARTIFACT: "user_data/ft_client/test_client/results/orgs.json"
       run: |
-        cd user_data/build_helpers
-        ./install_ta-lib.sh > /dev/null 2>&1 && rm -rf *.txt
+        python -m pip -q install --upgrade pip
 
-        # Download requirement files from Freqtrade
-        for f in requirements.txt requirements-dev.txt requirements-hyperopt.txt requirements-plot.txt requirements-freqai.txt requirements-freqai-rl.txt; do
-          curl -fsSLO --retry 5 --retry-delay 2 \
-          https://raw.githubusercontent.com/freqtrade/freqtrade/$VERSION/$f || true
+        # Retry install TensorFlow
+        for i in {1..20}; do
+          python -m pip -qqq install "tensorflow-cpu==2.20.0" && break
+          echo "TensorFlow install failed. retry $i..."
+          sleep 5
         done
 
-        pip install -qq --no-cache-dir -r ${{ github.workspace }}/user_data/build_helpers/requirements-plot.txt
-        pip install -qq --no-cache-dir -r ${{ github.workspace }}/user_data/build_helpers/requirements-hyperopt.txt
-        if [[ "$RUN_MODE" == "FreqAI" ]]; then
-          pip install -qq --no-cache-dir -r ${{ github.workspace }}/user_data/build_helpers/requirements-freqai-rl.txt
-          pip install -qq --no-cache-dir "torch==2.5.1" "torchvision==0.20.1" --force-reinstall
-        fi
+        # Retry install IREE packages
+        for i in {1..20}; do
+          python -m pip -q install --pre iree-base-compiler iree-base-runtime iree-tools-tf -f https://iree.dev/pip-release-links.html && break
+          ##python ${{ inputs.action_path }}/pythonCode/testIREE.py   
+          echo "IREE install failed. retry $i..."
+          sleep 5
+        done
 
-        pip install -qq --no-cache-dir ta "numpy<3.0" "aiodns<3.0" "freqtrade==$VERSION"
-        cd ${{ github.workspace }} && bash user_data/ft_client/test_client/feed.sh
-
-    - name: 🪂 Upload downloaded data as artifact
-      uses: actions/upload-artifact@v6
-      if: ${{ env.REMOVE_RUNNER == 'false' && env.SKIP_REMAINING_STEPS != 'true' }}
-      with:
-        name: freqtrade-data
-        path: user_data/data/
-
-    - name: 🐎 Run Freqtrade
-      if: ${{ env.REMOVE_RUNNER == 'false' && env.SKIP_REMAINING_STEPS != 'true' }}
-      shell: bash
-      env:
-        CONNECTION_URI: ${{ steps.postgres.outputs.connection-uri }}
-        SERVICE_NAME: ${{ steps.postgres.outputs.service-name }}
-        CERTIFICATE_PATH: ${{ steps.postgres.outputs.certificate-path }}
-        EXPECTED_CONNECTION_URI: postgresql://yoda:GrandMaster@localhost:34837/jedi_order?sslmode=verify-ca&sslrootcert=${{ steps.postgres.outputs.certificate-path }}
-        EXPECTED_SERVICE_NAME: yoda
-        EXPECTED_SERVER_VERSION: 17
-        EXPECTED_SSL: true
-      run: |
-        bash user_data/ft_client/test_client/feed.sh $RUN_MODE
-        ##cd /home/runner/work/_actions/eq19/eq19/v2/integrations/tensorflow
-        ##pip install -e python_projects/* && iree-import-tflite -h && iree-import-tf -h
-
-        ##cd /home/runner/work/_actions/eq19/eq19/v2/integrations/pjrt
-        ##pip install -e ctstools python_packages/iree_cpu_plugin
-  
-        ##pip install -r requirements.txt && cd python_packages/iree_cpu_plugin/build/cmake && ninja
-        ##JAX_PLATFORMS=iree-cpu pytest -n4 --max-worker-restart=9999 -p openxla_pjrt_artifacts --openxla-pjrt-artifact-dir=/tmp/foobar test/test_simple.py
-
-        #cp ${{ github.workspace }}/.github/entrypoint/test.py . && python3 -m pytest -vv test.py
-        #python ${{ github.workspace }}/web_programming/cc_exchanges.py
+        # Run your pipeline
+        ##Ref: https://github.com/eq19/maps/tree/v3/pythonCode
+        ##python ${{ github.workspace }}/.github/entrypoint/artifact/python/gellmann.py
+        ##cd ${{ inputs.action_path }}/pythonCode && python npreader.py -h && python map.py -h
+        bash user_data/ft_client/test_client/maps.sh $ID $JOBS_ID $APP_PATH ${DIR_PATH:-user_data} ${PARAM_NAME:-nil} $ARTIFACT $HYPEROPT_PARAM 
 
     - name: 🚀 Initiate Feed Container
       if: env.REMOVE_RUNNER == 'true'
@@ -205,9 +217,9 @@ runs:
         done
 
     - name: ⚧️ Rerun workflow if failed
-      if: ${{ failure() && env.SKIP_REMAINING_STEPS != 'true' }}
+      if: ${{ failure() && github.job == 'lexering' && env.SKIP_REMAINING_STEPS != 'true' }}
       shell: bash
       run: |
-        [[ "$GITHUB_JOB" == "lexering" ]] && gh workflow run "main.yml" --repo "$REPO_NAME" \
+        gh workflow run "main.yml" --repo "$REPO_NAME" \
           --raw-field "RUN_MODE=$RUN_MODE" --raw-field "REMOVE_RUNNER=$REMOVE_RUNNER" \
           --raw-field "REDUCE_EPOCH=$REDUCE_EPOCH" --raw-field "BYPASS_LEXERING=$BYPASS_LEXERING"
