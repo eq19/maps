@@ -1,0 +1,189 @@
+{
+  "total_count": 2,
+  "jobs": [
+    {
+      "id": 141277365607,
+      "run_id": 46240924108,
+      "workflow_name": "COmpendium of RElations: MEC30",
+      "head_branch": "v4",
+      "run_url": "https://api.github.com/repos/eq19/eq19.github.io/actions/runs/46240924108",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOMvk5aM8AAAAg5MmFZw",
+      "head_sha": "369b074225a1515fbd45943b9c223f1ad5b56d50",
+      "url": "https://api.github.com/repos/eq19/eq19.github.io/actions/jobs/141277365607",
+      "html_url": "https://github.com/eq19/eq19.github.io/actions/runs/46240924108/job/141277365607",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-29T08:05:27Z",
+      "started_at": "2026-11-29T08:05:29Z",
+      "completed_at": "2026-11-29T08:06:20Z",
+      "name": "lexering (ubuntu-latest, 1)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T08:05:30Z",
+          "completed_at": "2026-11-29T08:05:51Z"
+        },
+        {
+          "name": "📥 Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-29T08:05:51Z",
+          "completed_at": "2026-11-29T08:05:52Z"
+        },
+        {
+          "name": "⚙️ Build Maps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-29T08:05:52Z",
+          "completed_at": "2026-11-29T08:06:18Z"
+        },
+        {
+          "name": "🪂 Feed Mapping",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 4,
+          "started_at": "2026-11-29T08:06:18Z",
+          "completed_at": "2026-11-29T08:06:18Z"
+        },
+        {
+          "name": "🏃‍♂️ Lexering Runner",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 5,
+          "started_at": "2026-11-29T08:06:18Z",
+          "completed_at": "2026-11-29T08:06:18Z"
+        },
+        {
+          "name": "📋 Generate Outputs",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 6,
+          "started_at": "2026-11-29T08:06:18Z",
+          "completed_at": "2026-11-29T08:06:18Z"
+        },
+        {
+          "name": "Post ⚙️ Build Maps",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-29T08:06:18Z",
+          "completed_at": "2026-11-29T08:06:18Z"
+        },
+        {
+          "name": "Post 📥 Checkout",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-11-29T08:06:18Z",
+          "completed_at": "2026-11-29T08:06:18Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-11-29T08:06:18Z",
+          "completed_at": "2026-11-29T08:06:18Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/eq19/eq19.github.io/check-runs/141277365607",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000055005,
+      "runner_name": "GitHub Actions 1000055005",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 141277365857,
+      "run_id": 46240924108,
+      "workflow_name": "COmpendium of RElations: MEC30",
+      "head_branch": "v4",
+      "run_url": "https://api.github.com/repos/eq19/eq19.github.io/actions/runs/46240924108",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOMvk5aM8AAAAg5MmGYQ",
+      "head_sha": "369b074225a1515fbd45943b9c223f1ad5b56d50",
+      "url": "https://api.github.com/repos/eq19/eq19.github.io/actions/jobs/141277365857",
+      "html_url": "https://github.com/eq19/eq19.github.io/actions/runs/46240924108/job/141277365857",
+      "status": "in_progress",
+      "conclusion": null,
+      "created_at": "2026-11-29T08:05:27Z",
+      "started_at": "2026-11-29T08:06:22Z",
+      "completed_at": null,
+      "name": "lexering (macos-latest, 2)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-29T08:06:23Z",
+          "completed_at": "2026-11-29T08:06:49Z"
+        },
+        {
+          "name": "📥 Checkout",
+          "status": "in_progress",
+          "conclusion": null,
+          "number": 2,
+          "started_at": "2026-11-29T08:06:49Z",
+          "completed_at": null
+        },
+        {
+          "name": "⚙️ Build Maps",
+          "status": "pending",
+          "conclusion": null,
+          "number": 3,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "🪂 Feed Mapping",
+          "status": "pending",
+          "conclusion": null,
+          "number": 4,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "🏃‍♂️ Lexering Runner",
+          "status": "pending",
+          "conclusion": null,
+          "number": 5,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "📋 Generate Outputs",
+          "status": "pending",
+          "conclusion": null,
+          "number": 6,
+          "started_at": null,
+          "completed_at": null
+        },
+        {
+          "name": "Post 📥 Checkout",
+          "status": "pending",
+          "conclusion": null,
+          "number": 12,
+          "started_at": null,
+          "completed_at": null
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/eq19/eq19.github.io/check-runs/141277365857",
+      "labels": [
+        "macos-latest"
+      ],
+      "runner_id": 1000055008,
+      "runner_name": "GitHub Actions 1000055008",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}
