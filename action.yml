@@ -8,69 +8,12 @@ branding:
   color: 'yellow'
 
 inputs:
-  docker_hub_username:
-    description: Username for Docker Hub
-    default: ${{ github.actor }}
-    required: false
-  docker_hub_password:
-    description: Docker Hub password
-    required: true
   docker_hub_token:
     description: Docker Hub authentication token
     required: true
-  initiate_pauli_sum:
-    description: Build args
-    required: false
-    default: ""
-  image_name:
-    description: Tag to use for the new image
-    default: ${{ github.action_repository }}
+  docker_hub_password:
+    description: Docker Hub authentication password
     required: true
-  credentials:
-    description: The Google cloud credentials
-    required: true
-  token:
-    description: The Github personal token
-    required: true
-  pypi_token:
-    description: The monitor token
-    required: true
-  bot_token:
-    description: The monitor token
-    required: true
-  live_token:
-    description: The trading token
-    required: true
-  logs_token:
-    description: The warning token
-    required: true
-  chat_id:
-    description: The telegram chat id
-    required: true
-  api_key:
-    description: The key of api application
-    required: true
-  api_secret:
-    description: The secret of api application
-    required: true
-  gcp_account:
-    description: The GCP account
-    required: false
-  gcp_id_rsa:
-    description: The GCP ID RSA key
-    required: false
-  gcp_sa_key:
-    description: The GCP service account key
-    required: false
-  jekyll_github_owner:
-    description: The Jekyll GitHub owner
-    required: false
-  jekyll_github_token:
-    description: The Jekyll GitHub token
-    required: false
-  repo_source:
-    description: The repository source
-    required: false
 
 outputs:
   all_outputs:
@@ -85,20 +28,10 @@ runs:
       if: ${{ env.JOBS_ID == 1 }}
       id: addition
       with:
-        hub_username: ${{ inputs.docker_hub_username }}
-        hub_password: ${{ inputs.docker_hub_password }}
-        hub_token: ${{ inputs.docker_hub_token }}
-        credentials: ${{ inputs.credentials }}
         action_path: ${{ github.action_path }}
-        image_name: ${{ inputs.image_name }}
-        api_secret: ${{ inputs.api_secret }}
-        pypi_token: ${{ inputs.pypi_token }}
-        logs_token: ${{ inputs.logs_token }}
-        live_token: ${{ inputs.live_token }}
-        bot_token: ${{ inputs.bot_token }}
-        api_key: ${{ inputs.api_key }}
-        chat_id: ${{ inputs.chat_id }}
-        token: ${{ inputs.token }}
+        image_name: ${{ github.action_repository }}
+        hub_token: ${{ inputs.docker_hub_token }}
+        hub_password: ${{ inputs.docker_hub_password }}
 
     - name: Profiling Feedback
       uses: eq19/eq19/.github/actions/2-multiplication/1-maps@v2
@@ -124,4 +57,4 @@ runs:
         gcp_sa_key: ${ inputs.gcp_sa_key }}
         jekyll_github_owner: ${{ inputs.jekyll_github_owner }}
         jekyll_github_token: ${{ inputs.jekyll_github_token }}
-        repo_source: ${{ inputs.repo_source }}
+        repo_source: ${{ inputs.repo_source }
