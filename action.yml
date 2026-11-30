@@ -8,6 +8,9 @@ branding:
   color: 'yellow'
 
 inputs:
+  credentials:
+    description: The Google cloud credentials
+    required: true
   docker_hub_token:
     description: Docker Hub authentication token
     required: true
@@ -38,23 +41,4 @@ runs:
       if:  ${{ env.JOBS_ID == 2 }}
       id: multiplication
       with:
-        token: ${{ inputs.token }}
-        chat_id: ${{ inputs.chat_id }}
-        api_key: ${{ inputs.api_key }}
-        pypi_token: ${{ inputs.pypi_token }}
-        bot_token: ${{ inputs.bot_token }}
-        live_token: ${{ inputs.live_token }}
-        logs_token: ${{ inputs.logs_token }}
-        api_secret: ${{ inputs.api_secret }}
-        image_name: ${{ inputs.image_name }}
-        action_path: ${{ github.action_path }}
         credentials: ${{ inputs.credentials }}
-        hub_token: ${{ inputs.docker_hub_token }} 
-        hub_password: ${{ inputs.docker_hub_password }}
-        hub_username: ${{ inputs.docker_hub_username }} 
-        gcp_account: ${{ inputs.gcp_account }}
-        gcp_id_rsa: ${{ inputs.gcp_id_rsa }}
-        gcp_sa_key: ${ inputs.gcp_sa_key }}
-        jekyll_github_owner: ${{ inputs.jekyll_github_owner }}
-        jekyll_github_token: ${{ inputs.jekyll_github_token }}
-
