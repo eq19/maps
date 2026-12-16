@@ -28,8 +28,8 @@ RUN chmod 644 /etc/supervisor/conf.d/*.conf
 
 #ENV ACTIONS_RUNNER_REQUIRE_JOB_CONTAINER=false
 #ENV ACTIONS_RUNNER_CONTAINER_HOOKS=/opt/runner/index.js
-ENV ACTIONS_RUNNER_HOOK_JOB_STARTED=/home/runner/hooks/job_begin.sh
-ENV ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/home/runner/hooks/job_completed.sh
+ENV ACTIONS_RUNNER_HOOK_JOB_STARTED=/home/runner/_work/_actions/eq19/eq19/v2/.github/entrypoint/dockerfile/hooks/job_begin.sh
+ENV ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/home/runner/_work/_actions/eq19/eq19/v2/.github/entrypoint/dockerfile/hooks/job_completed.sh
 
 LABEL maintainer="me@eq19.github.io" \
     org.label-schema.schema-version="1.0" \
