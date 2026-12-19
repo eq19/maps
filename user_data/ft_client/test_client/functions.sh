@@ -411,6 +411,7 @@ hyperopt() {
     # dispatch only for main workflow
     [[ "$REDUCE_EPOCH" != "false" ]] && epochs=$((epochs / REDUCE_EPOCH))
     if [[ "$GITHUB_JOB" != "lexering" ]]; then
+      epochs=$((epochs / 2))
       hyperopt_loss="$HYPEROPT"
     else
       curl -s -X POST \
