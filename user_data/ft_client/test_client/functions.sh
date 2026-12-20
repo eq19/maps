@@ -414,6 +414,8 @@ hyperopt() {
       epochs=$((epochs / 2))
       hyperopt_loss="$HYPEROPT"
     else
+      epochs=$((epochs * 2))
+      hyperopt_loss="SharpeHyperOptLoss"
       curl -s -X POST \
         -H "Authorization: token $GH_TOKEN" \
         -H "Accept: application/vnd.github.v3+json" \
@@ -437,8 +439,6 @@ hyperopt() {
           }}')" \
         "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/matrix.yml/dispatches"
       gh variable set JOB --body "${GITHUB_JOB}"
-      hyperopt_loss="SharpeHyperOptLoss"
-      epochs=$((epochs * 2))
     fi
 
     #spaces="buy sell entry exit roi trailing"
