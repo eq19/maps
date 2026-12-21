@@ -398,8 +398,10 @@ hyperopt() {
   # Load JSON and filter by given ID
   jq -c --argjson ids "[$(echo "$*" | sed 's/ /,/g')]" '.pipelines[] | select(.id as $id | $ids | index($id))' "$HYPERFILE" | while read -r pipeline; do
 
+    local prot
     local days=7
     local epochs=$EPOCHS
+    local enable_protections
     local start_date=$EARLIEST_DATE
     local end_date=$BACKTESTING_START
     local id loss hyperopt_loss spaces enable_protections prot
@@ -407,6 +409,18 @@ hyperopt() {
 
     id=$(echo "$pipeline" | jq -r '.id')
     loss=$(echo "$pipeline" | jq -r '.hyperopt_loss')
+
+    #spaces="buy sell entry exit roi trailing"
+    spaces=$(echo "$pipeline" | jq -r '.spaces | join(" ")')  # Space-separated
+
+    # Disable protections if 'all' or 'protection' is in the spaces
+    if [[ "$spaces" =~ (^|[[:space:]])(all|protection)($|[[:space:]]) ]]; then
+      enable_protections=""
+      prot="disable"
+    else
+      enable_protections="--enable-protections"
+      prot="enable"
+    fi
 
     # dispatch only for main workflow
     [[ "$REDUCE_EPOCH" != "false" ]] && epochs=$((epochs / REDUCE_EPOCH))
@@ -439,18 +453,6 @@ hyperopt() {
           }}')" \
         "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/matrix.yml/dispatches"
       gh variable set JOB --body "${GITHUB_JOB}"
-    fi
-
-    #spaces="buy sell entry exit roi trailing"
-    spaces=$(echo "$pipeline" | jq -r '.spaces | join(" ")')  # Space-separated
-
-    # Disable protections if 'all' or 'protection' is in the spaces
-    if [[ "$spaces" =~ (^|[[:space:]])(all|protection)($|[[:space:]]) ]]; then
-      enable_protections=""
-      prot="disable"
-    else
-      enable_protections="--enable-protections"
-      prot="enable"
     fi
 
     echo -e "\n$hr\nID: $id 👉 Running ${hyperopt_loss:-$loss} | Days: $days | Epochs: $epochs\nSpaces: $spaces\n$hr"
