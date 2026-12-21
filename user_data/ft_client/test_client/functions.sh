@@ -402,8 +402,8 @@ hyperopt() {
     local epochs=$EPOCHS
     local start_date=$EARLIEST_DATE
     local end_date=$BACKTESTING_START
-    local id loss hyperopt_loss spaces enable_protections prot
     local NEW_SCORE OLD_SCORE PARAMS_JSON
+    local id loss hyperopt_loss spaces enable_protections prot
 
     id=$(echo "$pipeline" | jq -r '.id')
     loss=$(echo "$pipeline" | jq -r '.hyperopt_loss')
