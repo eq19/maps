@@ -403,7 +403,7 @@ hyperopt() {
     local start_date=$EARLIEST_DATE
     local end_date=$BACKTESTING_START
     local NEW_SCORE OLD_SCORE PARAMS_JSON
-    local id loss hyperopt_loss spaces enable_protections prot
+    local id loss early hyperopt_loss spaces enable_protections prot
 
     id=$(echo "$pipeline" | jq -r '.id')
     loss=$(echo "$pipeline" | jq -r '.hyperopt_loss')
@@ -423,8 +423,9 @@ hyperopt() {
     # dispatch only for main workflow
     [[ "$REDUCE_EPOCH" != "false" ]] && epochs=$((epochs / REDUCE_EPOCH))
     if [[ "$GITHUB_JOB" != "lexering" ]]; then
-      epochs=$((epochs / 2))
+      early=$((epochs / 2))
       hyperopt_loss="$HYPEROPT"
+      enable_protections="$enable_protections --early-stop $early"
     else
       epochs=$((epochs * 2))
       hyperopt_loss="SharpeHyperOptLoss"
