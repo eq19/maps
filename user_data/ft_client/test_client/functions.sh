@@ -423,7 +423,8 @@ hyperopt() {
     # dispatch only for main workflow
     [[ "$REDUCE_EPOCH" != "false" ]] && epochs=$((epochs / REDUCE_EPOCH))
     if [[ "$GITHUB_JOB" != "lexering" ]]; then
-      early=$((epochs / 2))
+      early=$((epochs / 4))
+      epochs=$((epochs / 2))
       hyperopt_loss="$HYPEROPT"
       enable_protections="$enable_protections --early-stop $early"
     else
