@@ -398,10 +398,8 @@ hyperopt() {
   # Load JSON and filter by given ID
   jq -c --argjson ids "[$(echo "$*" | sed 's/ /,/g')]" '.pipelines[] | select(.id as $id | $ids | index($id))' "$HYPERFILE" | while read -r pipeline; do
 
-    local prot
     local days=7
     local epochs=$EPOCHS
-    local enable_protections
     local start_date=$EARLIEST_DATE
     local end_date=$BACKTESTING_START
     local id loss hyperopt_loss spaces enable_protections prot
