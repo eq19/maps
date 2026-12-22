@@ -2,26 +2,26 @@
   "strategy_name": "Fibbo",
   "params": {
     "enter": {
-      "enter_long_indicator": "BB, STOCHRSI",
-      "enter_short_indicator": "DEMA, RSI, VWAP",
+      "enter_long_indicator": "BB, DEMA, STOCHRSI, TTM",
+      "enter_short_indicator": "DEMA, RSI, TTM",
       "enter_trade_mode": "majority"
     },
     "buy": {
-      "buy_bb_period": 134,
-      "buy_fast_dema": "5",
+      "buy_bb_period": 88,
+      "buy_fast_dema": "13",
       "buy_fib_level": "0.786",
-      "buy_rsi": 80,
-      "buy_rsi_period": 92,
+      "buy_rsi": 23,
+      "buy_rsi_period": 35,
       "buy_slow_ema": "34",
-      "buy_smoothD": 46,
-      "buy_smoothK": 70,
-      "buy_stoch_osc": 82,
-      "buy_swing_period": 75
+      "buy_smoothD": 5,
+      "buy_smoothK": 19,
+      "buy_stoch_osc": 40,
+      "buy_swing_period": 19
     },
     "exit": {
-      "exit_long_indicator": "BB, MACD, RSI, VWAP",
-      "exit_short_indicator": "BB",
-      "exit_trade_mode": "majority"
+      "exit_long_indicator": "MACD, RSI, TTM",
+      "exit_short_indicator": "BB, MACD, TTM",
+      "exit_trade_mode": "any"
     },
     "sell": {
       "sell_fast_dema": "5",
@@ -36,10 +36,10 @@
       "shared_vwap_window": 50
     },
     "roi": {
-      "0": 0.042,
-      "3": 0.017,
-      "13": 0.004,
-      "33": 0
+      "0": 0.111,
+      "8": 0.034,
+      "20": 0.013,
+      "35": 0
     },
     "freqai": {
       "freqai_buy": 0.25,
@@ -51,28 +51,28 @@
     },
     "trailing": {
       "trailing_stop": true,
-      "trailing_stop_positive": 0.076,
-      "trailing_stop_positive_offset": 0.132,
-      "trailing_only_offset_is_reached": false
+      "trailing_stop_positive": 0.03,
+      "trailing_stop_positive_offset": 0.034,
+      "trailing_only_offset_is_reached": true
     },
     "protection": {
-      "cooldown_lookback": 24,
-      "lookback_period_candles": 209,
-      "low_profit_trade_limit": 132,
-      "max_drawdown_trade_limit": 324,
-      "stop_duration_candles": 350,
-      "trade_limit": 326,
+      "cooldown_lookback": 10,
+      "lookback_period_candles": 194,
+      "low_profit_trade_limit": 123,
+      "max_drawdown_trade_limit": 316,
+      "stop_duration_candles": 337,
+      "trade_limit": 313,
       "use_low_profit": false,
-      "use_max_drawdown_protection": true,
+      "use_max_drawdown_protection": false,
       "use_stop_protection": true
     },
     "max_open_trades": {
-      "max_open_trades": 3
+      "max_open_trades": 5
     },
     "stoploss": {
-      "stoploss": -0.045
+      "stoploss": -0.23
     }
   },
   "ft_stratparam_v": 1,
-  "export_time": "2026-12-17 17:57:39.342838+00:00"
+  "export_time": "2026-10-17 02:24:45.321847+00:00"
 }
